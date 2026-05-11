@@ -15,7 +15,16 @@ const sidebarOpen = ref(false);
 const userMenuOpen = ref(false);
 
 function logout() {
-    router.post('/admin/logout');
+    userMenuOpen.value = false;
+    router.post('/admin/logout', {}, {
+        onFinish: () => {
+            // Fallback: jika session sudah invalid, force reload
+            if (window.location.pathname.startsWith('/admin') &&
+                !window.location.pathname.startsWith('/admin/login')) {
+                window.location.href = '/admin/login';
+            }
+        },
+    });
 }
 
 function isActive(path, exact = false) {
@@ -157,8 +166,8 @@ const icons = {
                             {{ isAdmin ? 'Admin' : 'Editor' }}
                         </span>
 
-                        <div class="relative">
-                            <button @click="userMenuOpen = !userMenuOpen" class="flex items-center gap-2 p-1 rounded-lg hover:bg-ink-100">
+                        <div class="relative" v-click-outside="() => (userMenuOpen = false)">
+                            <button type="button" @click="userMenuOpen = !userMenuOpen" class="flex items-center gap-2 p-1 rounded-lg hover:bg-ink-100">
                                 <img v-if="user?.avatar" :src="user.avatar" class="h-8 w-8 rounded-full ring-1 ring-ink-200" />
                                 <div v-else class="h-8 w-8 rounded-full bg-brand-100 text-brand-700 grid place-items-center font-semibold text-sm">
                                     {{ user?.name?.charAt(0) || '?' }}
@@ -175,7 +184,6 @@ const icons = {
                                 leave-to-class="opacity-0 scale-95"
                             >
                                 <div v-if="userMenuOpen"
-                                     v-click-outside="() => (userMenuOpen = false)"
                                      class="absolute right-0 mt-2 w-56 rounded-xl bg-white shadow-glow ring-1 ring-ink-100 py-2 z-50">
                                     <div class="px-4 py-2 border-b border-ink-100">
                                         <div class="text-sm font-semibold text-ink-900">{{ user?.name }}</div>
@@ -187,7 +195,7 @@ const icons = {
                                         </svg>
                                         Lihat situs publik
                                     </a>
-                                    <button @click="logout" class="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                                    <button type="button" @click="logout" class="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
                                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" :d="icons.logout"/>
                                         </svg>

@@ -1,6 +1,6 @@
 <script setup>
-import { Link, router, useForm } from '@inertiajs/vue3';
-import { ref, watch } from 'vue';
+import { Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { ref, watch, computed } from 'vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import { formatRelatif, formatAngka } from '@/utils/route';
 
@@ -10,6 +10,15 @@ const props = defineProps({
     authors:   { type: Array,  default: () => null },
     filters:   { type: Object, default: () => ({}) },
 });
+
+const page = usePage();
+const currentUser = computed(() => page.props.auth?.user);
+const isAdmin = computed(() => !!currentUser.value?.is_admin);
+
+function canEdit(b) {
+    if (isAdmin.value) return true;
+    return b.author_id === currentUser.value?.id;
+}
 
 const q = ref(props.filters.q || '');
 const status = ref(props.filters.status || '');
@@ -54,7 +63,10 @@ function doDelete() {
 <template>
     <AdminLayout title="Berita">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-            <p class="text-sm text-ink-600">Kelola semua publikasi berita.</p>
+            <p class="text-sm text-ink-600">
+                <template v-if="isAdmin">Kelola semua publikasi berita.</template>
+                <template v-else>Daftar berita yang <strong>Anda tulis</strong>. Hubungi admin untuk mengubah berita lain.</template>
+            </p>
             <Link href="/admin/berita/create" class="btn-primary">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
@@ -141,12 +153,17 @@ function doDelete() {
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/>
                                         </svg>
                                     </a>
-                                    <Link :href="`/admin/berita/${b.id}/edit`" class="p-2 rounded hover:bg-ink-100 text-brand-600" title="Edit">
+                                    <Link v-if="canEdit(b)" :href="`/admin/berita/${b.id}/edit`" class="p-2 rounded hover:bg-ink-100 text-brand-600" title="Edit">
                                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.41-9.41a2 2 0 112.83 2.83L11.83 15H9v-2.83l8.59-8.58z"/>
                                         </svg>
                                     </Link>
-                                    <button @click="confirmDelete = b" class="p-2 rounded hover:bg-red-50 text-red-600" title="Hapus">
+                                    <span v-else class="p-2 rounded text-ink-300 cursor-not-allowed" title="Anda bukan penulis berita ini">
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m0 0v.01M12 11V7m0-4a9 9 0 110 18 9 9 0 010-18z"/>
+                                        </svg>
+                                    </span>
+                                    <button v-if="canEdit(b)" @click="confirmDelete = b" class="p-2 rounded hover:bg-red-50 text-red-600" title="Hapus">
                                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/>
                                         </svg>
