@@ -38,11 +38,25 @@ class HandleInertiaRequests extends Middleware
                 'tentang'        => route('tentang'),
                 'kontak'         => route('kontak'),
                 'kontak.submit'  => route('kontak.submit'),
+                'admin.login'    => route('admin.login'),
+                'admin.dashboard'=> route('admin.dashboard'),
             ],
             'global_kategoris' => fn () => Kategori::query()
                 ->withCount('berita')
                 ->orderBy('nama')
                 ->get(['id', 'nama', 'slug', 'warna', 'icon']),
+            'auth' => [
+                'user' => fn () => $request->user() ? [
+                    'id'      => $request->user()->id,
+                    'name'    => $request->user()->name,
+                    'email'   => $request->user()->email,
+                    'jabatan' => $request->user()->jabatan,
+                    'avatar'  => $request->user()->avatar,
+                    'role'    => $request->user()->role,
+                    'is_admin'  => $request->user()->isAdmin(),
+                    'is_editor' => $request->user()->isEditor(),
+                ] : null,
+            ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error'   => fn () => $request->session()->get('error'),

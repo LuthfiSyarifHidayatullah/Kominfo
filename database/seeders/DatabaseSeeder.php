@@ -17,15 +17,17 @@ class DatabaseSeeder extends Seeder
     {
         // === USERS / REDAKSI ===
         $redaksi = collect([
-            ['name' => 'Arif Pratama',     'jabatan' => 'Redaktur Pelaksana'],
-            ['name' => 'Dewi Anggraini',   'jabatan' => 'Jurnalis Senior'],
-            ['name' => 'Budi Santoso',     'jabatan' => 'Humas & Publikasi'],
-            ['name' => 'Siti Rahmawati',   'jabatan' => 'Jurnalis'],
+            ['name' => 'Admin Utama',      'jabatan' => 'Administrator Sistem', 'role' => User::ROLE_ADMIN],
+            ['name' => 'Arif Pratama',     'jabatan' => 'Redaktur Pelaksana',   'role' => User::ROLE_ADMIN],
+            ['name' => 'Dewi Anggraini',   'jabatan' => 'Jurnalis Senior',      'role' => User::ROLE_EDITOR],
+            ['name' => 'Budi Santoso',     'jabatan' => 'Humas & Publikasi',    'role' => User::ROLE_EDITOR],
+            ['name' => 'Siti Rahmawati',   'jabatan' => 'Jurnalis',             'role' => User::ROLE_EDITOR],
         ])->map(fn ($u, $i) => User::create([
             'name' => $u['name'],
             'email' => Str::slug($u['name'], '.') . '@diskominfo.go.id',
             'password' => Hash::make('password'),
             'jabatan' => $u['jabatan'],
+            'role' => $u['role'],
             'avatar' => 'https://i.pravatar.cc/160?img=' . (10 + $i),
             'email_verified_at' => now(),
         ]));
@@ -158,6 +160,9 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
+        // Bagi berita ke semua user secara deterministik (round-robin) agar setiap user punya berita.
+        $authors = $redaksi->values();
+
         foreach ($beritaList as $i => $b) {
             $kategori = $kategoris->firstWhere('nama', $b['kategori']);
 
@@ -169,7 +174,7 @@ class DatabaseSeeder extends Seeder
                 'konten' => $konten,
                 'gambar' => $b['gambar'],
                 'kategori_id' => $kategori->id,
-                'author_id' => $redaksi->random()->id,
+                'author_id' => $authors[$i % $authors->count()]->id,
                 'dibaca' => rand(120, 9800),
                 'is_headline' => $b['headline'] ?? false,
                 'is_breaking' => $b['breaking'] ?? false,

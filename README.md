@@ -1,118 +1,189 @@
 # Portal Berita Diskominfo
 
-Landing page modern sekaligus portal berita resmi untuk **Dinas Komunikasi dan Informatika**, dibangun dengan **Laravel 11 + Inertia.js + Vue 3 + Tailwind CSS**.
+Landing page modern + portal berita + **admin panel** untuk **Dinas Komunikasi dan Informatika**.
+Dibangun dengan **Laravel 11 + Inertia.js + Vue 3 + Tailwind CSS + TipTap**.
 
 ## Fitur
 
-- **Landing page modern** - hero dengan mesh gradient, breaking news marquee, headline layout asimetris, mini statistik.
-- **Portal berita lengkap** - daftar, detail, pencarian, filter kategori, sorting (terbaru / terlama / populer), pagination.
-- **Kategori dinamis** - halaman index + detail kategori dengan warna brand masing-masing.
-- **Berita detail** - cover image, breadcrumb, meta (penulis, waktu baca, jumlah dibaca), tombol share (Twitter / Facebook / WhatsApp / copy link), sidebar populer, rekomendasi terkait.
-- **Halaman publik lain** - Tentang (visi/misi/nilai/struktur), Layanan (grid dengan filter kategori), Kontak (form + info kantor + peta + sosmed).
-- **Komponen reusable** - `TopBar`, `SiteNavbar` (sticky, mobile menu, search), `SiteFooter` (newsletter), `NewsCard` (3 variant), `FlashMessage`.
-- **UI system** - Tailwind dengan palette brand biru Kominfo + accent oranye, font Sora/Plus Jakarta Sans, animasi halus.
-- **Responsif** - mobile first, desktop mewah.
-- **Seeder realistis** - 14 berita contoh + 8 kategori + 4 akun redaksi + 12 tag.
+### Publik
+- **Landing page** modern dengan hero mesh gradient, breaking news marquee, headline asimetris, mini stats, chip kategori, daftar berita terbaru + sidebar populer + agenda, grid layanan, CTA partisipasi.
+- **Portal berita** - daftar (search + filter + sort + pagination), detail (share, meta, related).
+- **Halaman lain** - Tentang, Layanan (filter), Kontak (form + peta + sosmed), Kategori index & detail.
+
+### Admin Panel (baru)
+Akses di `/admin/login`.
+
+- **Role terpisah: admin & editor**
+  - **Admin** — full access: CRUD Berita, Kategori, Tag, Pengguna
+  - **Editor** — CRUD Berita *miliknya sendiri* saja
+- **Dashboard** — statistik terpublikasi/draft/pembaca + top berita + admin-only stats
+- **CRUD Berita** — list dengan filter (status/kategori/cari), form lengkap:
+  - Judul, ringkasan, konten rich text (TipTap: heading, list, blockquote, link, image, undo/redo)
+  - Upload gambar cover (file) atau pakai URL
+  - Flag headline / breaking news
+  - Jadwal publikasi + simpan sebagai draft
+  - Tags (multi-select)
+  - Author otomatis dari user login
+- **CRUD Kategori** (admin) — modal dengan color picker
+- **CRUD Tag** (admin) — inline editor
+- **CRUD Pengguna** (admin) — role picker, proteksi admin terakhir
+
+### UI
+- Palette brand biru Kominfo + accent oranye
+- Font Sora & Plus Jakarta Sans
+- Sidebar admin + topbar dengan user menu, mobile drawer, dropdown klik-luar
+- Flash message toast dari session
 
 ## Stack
 
-| Lapisan      | Teknologi                             |
-| ------------ | ------------------------------------- |
-| Backend      | Laravel 11, PHP 8.2+                  |
-| Frontend     | Vue 3, Inertia.js 1.x                 |
-| Styling      | Tailwind CSS 3 + forms + typography   |
-| Database     | SQLite (default) - bisa ke MySQL/PgSQL |
-| Build        | Vite 5                                |
+| Lapisan      | Teknologi                                        |
+| ------------ | ------------------------------------------------ |
+| Backend      | Laravel 11, PHP 8.2+                             |
+| Auth         | Laravel native + role middleware kustom          |
+| Frontend     | Vue 3, Inertia.js 1.x                            |
+| Styling      | Tailwind CSS 3 + forms + typography              |
+| Editor       | TipTap 2 (StarterKit + Link + Image + Placeholder) |
+| Upload       | Laravel Storage (`storage/app/public`)           |
+| Database     | SQLite (default) — bisa MySQL/PgSQL              |
+| Build        | Vite 5                                           |
 
-## Struktur Utama
+## Setup
+
+```bash
+git clone https://github.com/LuthfiSyarifHidayatullah/Kominfo.git
+cd Kominfo
+composer install
+npm install
+
+cp .env.example .env              # Windows: copy .env.example .env
+php artisan key:generate
+
+# SQLite kosong
+touch database/database.sqlite    # Windows: New-Item -Path database\database.sqlite -ItemType File
+
+# Migrasi + seed data demo
+php artisan migrate --seed
+
+# Symlink public storage (agar gambar upload bisa diakses)
+php artisan storage:link
+
+# Jalankan 2 terminal:
+php artisan serve      # terminal 1
+npm run dev            # terminal 2
+```
+
+Buka:
+- http://localhost:8000 — situs publik
+- http://localhost:8000/admin/login — admin panel
+
+## Akun demo
+
+| Email                                  | Password | Role    |
+| -------------------------------------- | -------- | ------- |
+| `admin.utama@diskominfo.go.id`         | password | **admin**   |
+| `arif.pratama@diskominfo.go.id`        | password | admin   |
+| `dewi.anggraini@diskominfo.go.id`      | password | editor  |
+| `budi.santoso@diskominfo.go.id`        | password | editor  |
+| `siti.rahmawati@diskominfo.go.id`      | password | editor  |
+
+## Routes
+
+### Publik
+| URL                         | Nama             |
+| --------------------------- | ---------------- |
+| `/`                         | `home`           |
+| `/berita`                   | `berita.index`   |
+| `/berita/{slug}`            | `berita.show`    |
+| `/kategori`                 | `kategori.index` |
+| `/kategori/{slug}`          | `kategori.show`  |
+| `/layanan`                  | `layanan`        |
+| `/tentang`                  | `tentang`        |
+| `/kontak`                   | `kontak`         |
+
+### Admin (butuh login)
+| URL                          | Nama                      | Role          |
+| ---------------------------- | ------------------------- | ------------- |
+| `/admin/login`               | `admin.login`             | guest         |
+| `/admin`                     | `admin.dashboard`         | admin+editor  |
+| `/admin/berita`              | `admin.berita.index`      | admin+editor* |
+| `/admin/berita/create`       | `admin.berita.create`     | admin+editor  |
+| `/admin/berita/{id}/edit`    | `admin.berita.edit`       | admin+editor* |
+| `/admin/kategori`            | `admin.kategori.index`    | admin         |
+| `/admin/tag`                 | `admin.tag.index`         | admin         |
+| `/admin/user`                | `admin.user.index`        | admin         |
+
+*Editor hanya bisa melihat/edit/hapus berita yang dibuatnya sendiri.
+
+## Struktur
 
 ```
 app/
   Http/
     Controllers/
-      HomeController.php         # Landing page
-      BeritaController.php       # List & detail berita
-      KategoriController.php     # Kategori
-      PageController.php         # Tentang / Layanan / Kontak
+      Admin/                     # Admin panel controllers
+        AuthController.php
+        DashboardController.php
+        BeritaController.php     # dengan upload + role check
+        KategoriController.php
+        TagController.php
+        UserController.php
+      BeritaController.php       # Publik
+      HomeController.php
+      KategoriController.php
+      PageController.php
     Middleware/
-      HandleInertiaRequests.php  # Share data global
+      HandleInertiaRequests.php  # Share auth user + routes
+      EnsureUserHasRole.php      # Role-based access
   Models/
-    Berita.php, Kategori.php, Tag.php, User.php
+    Berita.php, Kategori.php, Tag.php, User.php (isAdmin/isEditor)
 database/
-  migrations/                    # Skema: users, kategoris, tags, beritas, berita_tag
-  seeders/DatabaseSeeder.php     # Data demo
+  migrations/                    # users(+role), kategoris, tags, beritas, berita_tag
+  seeders/DatabaseSeeder.php     # 5 user (1 admin utama + 2 admin + 2 editor)
 resources/
   js/
-    Layouts/PublicLayout.vue
+    Layouts/
+      PublicLayout.vue
+      AdminLayout.vue            # Sidebar + topbar admin
     Components/
-      TopBar.vue, SiteNavbar.vue, SiteFooter.vue,
+      TopBar.vue, SiteNavbar.vue (tombol Admin/Login), SiteFooter.vue
       NewsCard.vue, FlashMessage.vue
+      RichEditor.vue             # TipTap wrapper
     Pages/
       Home.vue
-      Berita/Index.vue, Berita/Show.vue
-      Kategori/Index.vue, Kategori/Show.vue
+      Berita/{Index,Show}.vue
+      Kategori/{Index,Show}.vue
       Layanan.vue, Tentang.vue, Kontak.vue
-    utils/route.js               # route(), formatTanggal, formatRelatif, formatAngka
-    app.js
-  css/app.css                    # Tailwind layers + custom components
-  views/app.blade.php            # Inertia root
-routes/web.php
+      Admin/
+        Auth/Login.vue
+        Dashboard.vue
+        Berita/{Index,Form}.vue
+        Kategori/Index.vue
+        Tag/Index.vue
+        User/Index.vue
+routes/web.php                   # Publik + admin prefix
 ```
 
-## Cara Setup
+## Kustomisasi
 
-```bash
-# 1) Install dependencies
-composer install
-npm install
+- **Warna brand**: `tailwind.config.js` → `theme.extend.colors.brand` / `accent`
+- **Nama aplikasi**: `.env` → `APP_NAME`
+- **Navigasi**: `app/Http/Middleware/HandleInertiaRequests.php`
+- **Menu admin**: `resources/js/Layouts/AdminLayout.vue` → `menu` computed
 
-# 2) Siapkan environment
-cp .env.example .env
-php artisan key:generate
+## Troubleshooting
 
-# 3) Buat database SQLite + migrasi + seed
-touch database/database.sqlite
-php artisan migrate --seed
-
-# 4) Jalankan (butuh 2 terminal)
-php artisan serve
-npm run dev
+**Error "bootstrap/cache must be writable"** — folder storage/bootstrap belum ter-create. Sudah di-fix di commit sebelumnya; jalankan `git pull` atau buat manual:
+```powershell
+mkdir bootstrap\cache
+mkdir storage\app\public, storage\app\private, storage\framework\cache\data, storage\framework\sessions, storage\framework\views, storage\framework\testing, storage\logs
 ```
 
-Buka http://localhost:8000
+**Gambar upload tidak muncul** — pastikan sudah `php artisan storage:link` dan APP_URL di `.env` benar.
 
-### Default akun redaksi (demo)
+**Error 419 saat login/form** — session expired, reload halaman login.
 
-| Email                                  | Password |
-| -------------------------------------- | -------- |
-| arif.pratama@diskominfo.go.id          | password |
-| dewi.anggraini@diskominfo.go.id        | password |
-| budi.santoso@diskominfo.go.id          | password |
-| siti.rahmawati@diskominfo.go.id        | password |
-
-> Saat ini modul admin belum di-scaffold. Data redaksi dipakai sebagai author berita pada seeder.
-
-## Routes
-
-| URL                         | Nama             | Halaman                          |
-| --------------------------- | ---------------- | -------------------------------- |
-| `/`                         | `home`           | Landing page + headline + terbaru |
-| `/berita`                   | `berita.index`   | Daftar berita + filter + search  |
-| `/berita/{slug}`            | `berita.show`    | Detail berita                    |
-| `/kategori`                 | `kategori.index` | Grid kategori                    |
-| `/kategori/{slug}`          | `kategori.show`  | Daftar berita per kategori       |
-| `/layanan`                  | `layanan`        | Layanan publik digital           |
-| `/tentang`                  | `tentang`        | Profil, visi-misi, struktur      |
-| `/kontak`                   | `kontak`         | Form kontak + info kantor        |
-
-## Kustomisasi Cepat
-
-- **Warna brand**: `tailwind.config.js` -> `theme.extend.colors.brand` / `accent`.
-- **Nama aplikasi**: `.env` -> `APP_NAME`.
-- **Navigasi**: `app/Http/Middleware/HandleInertiaRequests.php` -> `navigation`.
-- **Kategori & berita**: edit `database/seeders/DatabaseSeeder.php` atau tambah data lewat tinker / admin (perlu scaffold tambahan).
-
-## Catatan Kebijakan
+## Catatan
 
 - Semua konten berita pada seeder bersifat fiktif / demo.
-- Gambar cover memakai layanan publik `images.unsplash.com` - ganti dengan aset resmi sebelum produksi.
+- Gambar cover seeder memakai `images.unsplash.com` — ganti sebelum produksi.
+- Password default `password` untuk semua akun demo — **wajib diganti** di produksi.
