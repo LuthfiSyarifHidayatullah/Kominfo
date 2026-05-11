@@ -105,8 +105,9 @@ class BeritaController extends Controller
             ->with('success', 'Berita "' . $berita->judul . '" berhasil dibuat.');
     }
 
-    public function edit(Request $request, Berita $berita): Response
+    public function edit(Request $request, Berita $admin_berita): Response
     {
+        $berita = $admin_berita;
         $this->authorizeEdit($request, $berita);
 
         $berita->load('tags');
@@ -122,8 +123,9 @@ class BeritaController extends Controller
         ]);
     }
 
-    public function update(Request $request, Berita $berita): RedirectResponse
+    public function update(Request $request, Berita $admin_berita): RedirectResponse
     {
+        $berita = $admin_berita;
         $this->authorizeEdit($request, $berita);
 
         $data = $this->validateBerita($request, $berita);
@@ -153,8 +155,9 @@ class BeritaController extends Controller
             ->with('success', 'Berita "' . $berita->judul . '" berhasil diperbarui.');
     }
 
-    public function destroy(Request $request, Berita $berita): RedirectResponse
+    public function destroy(Request $request, Berita $admin_berita): RedirectResponse
     {
+        $berita = $admin_berita;
         $this->authorizeEdit($request, $berita);
 
         if ($berita->gambar && ! Str::startsWith($berita->gambar, ['http://', 'https://'])) {

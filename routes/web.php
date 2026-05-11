@@ -40,7 +40,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', AdminDashboardController::class)->name('dashboard');
 
         // Berita: admin & editor (editor dibatasi di controller)
-        Route::resource('berita', AdminBeritaController::class)->except(['show']);
+        // Bind {berita} by ID untuk admin (model default pakai slug untuk public)
+        Route::bind('admin_berita', fn ($value) => \App\Models\Berita::findOrFail($value));
+        Route::get('berita',                     [AdminBeritaController::class, 'index'])->name('berita.index');
+        Route::get('berita/create',              [AdminBeritaController::class, 'create'])->name('berita.create');
+        Route::post('berita',                    [AdminBeritaController::class, 'store'])->name('berita.store');
+        Route::get('berita/{admin_berita}/edit', [AdminBeritaController::class, 'edit'])->name('berita.edit');
+        Route::put('berita/{admin_berita}',      [AdminBeritaController::class, 'update'])->name('berita.update');
+        Route::post('berita/{admin_berita}',     [AdminBeritaController::class, 'update'])->name('berita.update.post');
+        Route::delete('berita/{admin_berita}',   [AdminBeritaController::class, 'destroy'])->name('berita.destroy');
 
         // Admin-only
         Route::middleware('role:'.User::ROLE_ADMIN)->group(function () {
