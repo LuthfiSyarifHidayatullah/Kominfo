@@ -7,25 +7,28 @@ import { formatRelatif, formatAngka } from '@/utils/route';
 const props = defineProps({
     berita:    { type: Object, required: true },
     kategoris: { type: Array,  default: () => [] },
+    authors:   { type: Array,  default: () => null },
     filters:   { type: Object, default: () => ({}) },
 });
 
 const q = ref(props.filters.q || '');
 const status = ref(props.filters.status || '');
 const kategoriId = ref(props.filters.kategori_id || '');
+const authorId = ref(props.filters.author_id || '');
 
 let debounce = null;
 watch(q, () => {
     clearTimeout(debounce);
     debounce = setTimeout(apply, 400);
 });
-watch([status, kategoriId], apply);
+watch([status, kategoriId, authorId], apply);
 
 function apply() {
     router.get('/admin/berita', {
         q: q.value || undefined,
         status: status.value || undefined,
         kategori_id: kategoriId.value || undefined,
+        author_id: authorId.value || undefined,
     }, { preserveState: true, preserveScroll: true, replace: true });
 }
 
@@ -33,6 +36,7 @@ function reset() {
     q.value = '';
     status.value = '';
     kategoriId.value = '';
+    authorId.value = '';
     router.get('/admin/berita', {}, { preserveState: false });
 }
 
@@ -76,6 +80,12 @@ function doDelete() {
             <select v-model="kategoriId" class="h-11 rounded-xl border-ink-200 bg-white text-sm focus:ring-brand-500 focus:border-brand-500">
                 <option value="">Semua Kategori</option>
                 <option v-for="k in kategoris" :key="k.id" :value="k.id">{{ k.nama }}</option>
+            </select>
+            <select v-if="authors" v-model="authorId" class="h-11 rounded-xl border-ink-200 bg-white text-sm focus:ring-brand-500 focus:border-brand-500">
+                <option value="">Semua Penulis</option>
+                <option v-for="a in authors" :key="a.id" :value="a.id">
+                    {{ a.name }} ({{ a.role === 'admin' ? 'A' : 'E' }})
+                </option>
             </select>
             <button type="button" class="btn-ghost h-11" @click="reset">Reset</button>
         </div>
