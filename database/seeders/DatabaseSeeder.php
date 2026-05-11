@@ -17,15 +17,17 @@ class DatabaseSeeder extends Seeder
     {
         // === USERS / REDAKSI ===
         $redaksi = collect([
-            ['name' => 'Arif Pratama',     'jabatan' => 'Redaktur Pelaksana'],
-            ['name' => 'Dewi Anggraini',   'jabatan' => 'Jurnalis Senior'],
-            ['name' => 'Budi Santoso',     'jabatan' => 'Humas & Publikasi'],
-            ['name' => 'Siti Rahmawati',   'jabatan' => 'Jurnalis'],
+            ['name' => 'Admin Utama',      'jabatan' => 'Administrator Sistem', 'role' => User::ROLE_ADMIN],
+            ['name' => 'Arif Pratama',     'jabatan' => 'Redaktur Pelaksana',   'role' => User::ROLE_ADMIN],
+            ['name' => 'Dewi Anggraini',   'jabatan' => 'Jurnalis Senior',      'role' => User::ROLE_EDITOR],
+            ['name' => 'Budi Santoso',     'jabatan' => 'Humas & Publikasi',    'role' => User::ROLE_EDITOR],
+            ['name' => 'Siti Rahmawati',   'jabatan' => 'Jurnalis',             'role' => User::ROLE_EDITOR],
         ])->map(fn ($u, $i) => User::create([
             'name' => $u['name'],
             'email' => Str::slug($u['name'], '.') . '@diskominfo.go.id',
             'password' => Hash::make('password'),
             'jabatan' => $u['jabatan'],
+            'role' => $u['role'],
             'avatar' => 'https://i.pravatar.cc/160?img=' . (10 + $i),
             'email_verified_at' => now(),
         ]));

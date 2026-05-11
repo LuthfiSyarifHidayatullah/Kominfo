@@ -5,6 +5,7 @@ import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
 const page = usePage();
 const nav = computed(() => page.props.navigation || []);
 const appName = computed(() => page.props.app?.name || 'Portal Diskominfo');
+const authUser = computed(() => page.props.auth?.user);
 
 const open = ref(false);
 const scrolled = ref(false);
@@ -83,11 +84,17 @@ function isActive(route) {
                         class="h-10 w-56 lg:w-64 rounded-xl border-ink-200 bg-ink-50 pl-9 pr-3 text-sm focus:bg-white focus:ring-brand-500 focus:border-brand-500"
                     />
                 </form>
-                <Link href="/layanan" class="btn-primary h-10">
+                <Link v-if="authUser" href="/admin" class="btn-primary h-10">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h6m0 0v6m0-6L10 16l-4-4-6 6"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"/>
                     </svg>
-                    Layanan
+                    Admin Panel
+                </Link>
+                <Link v-else href="/admin/login" class="btn-primary h-10">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
+                    Login
                 </Link>
             </div>
 

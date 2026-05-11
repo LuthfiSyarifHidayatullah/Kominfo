@@ -16,7 +16,7 @@ defineProps({
         class="group flex gap-3 p-2 rounded-xl hover:bg-ink-50 transition"
     >
         <img
-            :src="berita.gambar"
+            :src="berita.gambar_url || berita.gambar"
             :alt="berita.judul"
             class="h-16 w-20 rounded-lg object-cover shrink-0 ring-1 ring-ink-100"
             loading="lazy"
@@ -40,7 +40,7 @@ defineProps({
         class="card-hover group flex flex-col sm:flex-row overflow-hidden"
     >
         <div class="relative sm:w-64 shrink-0 aspect-[16/10] sm:aspect-auto overflow-hidden">
-            <img :src="berita.gambar" :alt="berita.judul" class="h-full w-full object-cover group-hover:scale-105 transition duration-500" loading="lazy"/>
+            <img :src="berita.gambar_url || berita.gambar" :alt="berita.judul" class="h-full w-full object-cover group-hover:scale-105 transition duration-500" loading="lazy"/>
         </div>
         <div class="p-5 flex-1">
             <div class="flex items-center gap-2 mb-2">
@@ -78,7 +78,7 @@ defineProps({
         class="card-hover group flex flex-col overflow-hidden h-full"
     >
         <div class="relative aspect-[16/10] overflow-hidden">
-            <img :src="berita.gambar" :alt="berita.judul" class="h-full w-full object-cover group-hover:scale-105 transition duration-500" loading="lazy"/>
+            <img :src="berita.gambar_url || berita.gambar" :alt="berita.judul" class="h-full w-full object-cover group-hover:scale-105 transition duration-500" loading="lazy"/>
             <div class="absolute top-3 left-3">
                 <span class="chip text-white shadow"
                       :style="{ background: berita.kategori?.warna }">

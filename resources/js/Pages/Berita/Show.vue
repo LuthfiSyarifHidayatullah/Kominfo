@@ -34,7 +34,7 @@ function copyLink() {
         <!-- Cover -->
         <section class="relative">
             <div class="relative h-[320px] md:h-[460px] overflow-hidden">
-                <img :src="berita.gambar" :alt="berita.judul" class="absolute inset-0 h-full w-full object-cover"/>
+                <img :src="berita.gambar_url || berita.gambar" :alt="berita.judul" class="absolute inset-0 h-full w-full object-cover"/>
                 <div class="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/10"></div>
             </div>
             <div class="container-page relative -mt-40 md:-mt-56 pb-6">
