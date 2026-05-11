@@ -33,7 +33,7 @@ class Berita extends Model
         'published_at' => 'datetime',
     ];
 
-    protected $appends = ['reading_time'];
+    protected $appends = ['reading_time', 'gambar_url'];
 
     protected static function booted(): void
     {
@@ -86,5 +86,22 @@ class Berita extends Model
     {
         $words = str_word_count(strip_tags($this->konten ?? ''));
         return max(1, (int) ceil($words / 200));
+    }
+
+    /**
+     * Full URL of the cover image. Handles both external URL (http/https)
+     * and uploaded file in storage/app/public.
+     */
+    public function getGambarUrlAttribute(): ?string
+    {
+        if (! $this->gambar) {
+            return null;
+        }
+
+        if (\Illuminate\Support\Str::startsWith($this->gambar, ['http://', 'https://'])) {
+            return $this->gambar;
+        }
+
+        return asset('storage/' . ltrim($this->gambar, '/'));
     }
 }

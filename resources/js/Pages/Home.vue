@@ -117,7 +117,7 @@ const iconMap = {
                             :href="`/berita/${heroMain.slug}`"
                             class="md:col-span-3 group relative rounded-3xl overflow-hidden min-h-[320px] md:min-h-[460px] ring-1 ring-white/10 shadow-glow"
                         >
-                            <img :src="heroMain.gambar" :alt="heroMain.judul" class="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition duration-700"/>
+                            <img :src="heroMain.gambar_url || heroMain.gambar" :alt="heroMain.judul" class="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition duration-700"/>
                             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
                             <div class="absolute bottom-0 p-6">
                                 <div class="flex items-center gap-2 mb-3">
@@ -140,7 +140,7 @@ const iconMap = {
                                 :href="`/berita/${side.slug}`"
                                 class="group relative rounded-3xl overflow-hidden flex-1 min-h-[150px] md:min-h-[220px] ring-1 ring-white/10"
                             >
-                                <img :src="side.gambar" :alt="side.judul" class="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition duration-500"/>
+                                <img :src="side.gambar_url || side.gambar" :alt="side.judul" class="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition duration-500"/>
                                 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
                                 <div class="absolute bottom-0 p-4">
                                     <span class="chip text-white shadow text-[11px]" :style="{ background: side.kategori?.warna }">
