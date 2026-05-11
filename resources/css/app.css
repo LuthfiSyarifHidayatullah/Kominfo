@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html { -webkit-tap-highlight-color: transparent; }
+    body { @apply bg-ink-50 text-ink-800 font-sans; }
+    h1, h2, h3, h4, h5, h6 { @apply font-display; }
+    :focus-visible { @apply outline-none ring-2 ring-brand-500/60 rounded; }
+}
+
+@layer components {
+    .container-page { @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8; }
+
+    .btn { @apply inline-flex items-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition shadow-sm; }
+    .btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700 focus:ring-2 focus:ring-brand-500/40; }
+    .btn-secondary { @apply btn bg-white text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-50; }
+    .btn-ghost { @apply btn text-ink-700 hover:bg-ink-100; }
+    .btn-accent { @apply btn bg-accent-500 text-white hover:bg-accent-600; }
+
+    .chip { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold; }
+    .chip-brand { @apply chip bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100; }
+    .chip-accent { @apply chip bg-accent-50 text-accent-600 ring-1 ring-inset ring-accent-100; }
+    .chip-ink { @apply chip bg-ink-100 text-ink-700 ring-1 ring-inset ring-ink-200; }
+
+    .card { @apply bg-white rounded-2xl ring-1 ring-ink-100 shadow-soft; }
+    .card-hover { @apply card transition hover:-translate-y-1 hover:shadow-glow hover:ring-brand-200; }
+
+    .section { @apply py-14 lg:py-20; }
+    .section-title { @apply text-2xl lg:text-3xl font-bold tracking-tight text-ink-900; }
+    .section-eyebrow { @apply text-xs uppercase tracking-widest font-bold text-brand-600; }
+
+    .prose-news { @apply prose prose-slate max-w-none prose-headings:font-display prose-a:text-brand-600 prose-a:no-underline hover:prose-a:underline prose-img:rounded-xl prose-blockquote:border-l-brand-500 prose-blockquote:bg-brand-50/50 prose-blockquote:text-ink-700 prose-blockquote:rounded-r-lg prose-blockquote:py-1 prose-blockquote:not-italic; }
+
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}
+
+@layer utilities {
+    .mask-fade-r {
+        -webkit-mask-image: linear-gradient(to right, black 85%, transparent);
+                mask-image: linear-gradient(to right, black 85%, transparent);
+    }
+    .mask-fade-b {
+        -webkit-mask-image: linear-gradient(to bottom, black 75%, transparent);
+                mask-image: linear-gradient(to bottom, black 75%, transparent);
+    }
+}
