@@ -8,15 +8,18 @@ const props = defineProps({
     berita:    { type: Object, default: null },
     kategoris: { type: Array,  default: () => [] },
     tags:      { type: Array,  default: () => [] },
+    authors:   { type: Array,  default: () => null },
 });
 
 const isEdit = computed(() => !!props.berita);
+const canPickAuthor = computed(() => Array.isArray(props.authors) && props.authors.length > 0);
 
 const form = useForm({
     judul:        props.berita?.judul ?? '',
     ringkasan:    props.berita?.ringkasan ?? '',
     konten:       props.berita?.konten ?? '',
     kategori_id:  props.berita?.kategori_id ?? '',
+    author_id:    props.berita?.author_id ?? '',
     gambar_file:  null,
     gambar_url:   props.berita?.gambar && props.berita.gambar.startsWith('http') ? props.berita.gambar : '',
     is_headline:  !!props.berita?.is_headline,
@@ -158,6 +161,19 @@ function toggleTag(id) {
                         <option v-for="k in kategoris" :key="k.id" :value="k.id">{{ k.nama }}</option>
                     </select>
                     <p v-if="form.errors.kategori_id" class="text-xs text-red-600">{{ form.errors.kategori_id }}</p>
+                </div>
+
+                <div v-if="canPickAuthor" class="card p-5 space-y-3">
+                    <h3 class="font-display font-bold text-ink-900">Penulis</h3>
+                    <select v-model="form.author_id"
+                            class="h-10 w-full rounded-xl border-ink-200 text-sm focus:ring-brand-500 focus:border-brand-500">
+                        <option value="">- Saya sendiri -</option>
+                        <option v-for="a in authors" :key="a.id" :value="a.id">
+                            {{ a.name }} ({{ a.role === 'admin' ? 'Admin' : 'Editor' }})
+                        </option>
+                    </select>
+                    <p class="text-xs text-ink-500">Hanya admin yang bisa menetapkan penulis.</p>
+                    <p v-if="form.errors.author_id" class="text-xs text-red-600">{{ form.errors.author_id }}</p>
                 </div>
 
                 <div class="card p-5 space-y-3">

@@ -160,6 +160,9 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
+        // Bagi berita ke semua user secara deterministik (round-robin) agar setiap user punya berita.
+        $authors = $redaksi->values();
+
         foreach ($beritaList as $i => $b) {
             $kategori = $kategoris->firstWhere('nama', $b['kategori']);
 
@@ -171,7 +174,7 @@ class DatabaseSeeder extends Seeder
                 'konten' => $konten,
                 'gambar' => $b['gambar'],
                 'kategori_id' => $kategori->id,
-                'author_id' => $redaksi->random()->id,
+                'author_id' => $authors[$i % $authors->count()]->id,
                 'dibaca' => rand(120, 9800),
                 'is_headline' => $b['headline'] ?? false,
                 'is_breaking' => $b['breaking'] ?? false,

@@ -43,25 +43,38 @@ class BeritaController extends Controller
             $query->where('kategori_id', $kategoriId);
         }
 
+        if ($user->isAdmin() && $authorId = $request->integer('author_id')) {
+            $query->where('author_id', $authorId);
+        }
+
         $berita = $query->paginate(15)->withQueryString();
 
         return Inertia::render('Admin/Berita/Index', [
             'berita'    => $berita,
             'kategoris' => Kategori::orderBy('nama')->get(['id', 'nama']),
+            'authors'   => $user->isAdmin()
+                ? \App\Models\User::orderBy('name')->get(['id', 'name', 'role'])
+                : null,
             'filters'   => [
                 'q'            => $request->string('q')->toString() ?: null,
                 'status'       => $request->string('status')->toString() ?: null,
                 'kategori_id'  => $request->integer('kategori_id') ?: null,
+                'author_id'    => $request->integer('author_id') ?: null,
             ],
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        $user = $request->user();
+
         return Inertia::render('Admin/Berita/Form', [
             'berita'    => null,
             'kategoris' => Kategori::orderBy('nama')->get(['id', 'nama', 'warna']),
             'tags'      => Tag::orderBy('nama')->get(['id', 'nama']),
+            'authors'   => $user->isAdmin()
+                ? \App\Models\User::orderBy('name')->get(['id', 'name', 'role', 'jabatan'])
+                : null,
         ]);
     }
 
@@ -70,7 +83,11 @@ class BeritaController extends Controller
         $data = $this->validateBerita($request);
         $data = $this->handleImage($request, $data);
 
-        $data['author_id'] = $request->user()->id;
+        // Admin boleh set author, editor selalu dirinya sendiri
+        $data['author_id'] = $request->user()->isAdmin() && $request->filled('author_id')
+            ? (int) $request->input('author_id')
+            : $request->user()->id;
+
         $data['slug'] = $this->uniqueSlug($data['judul']);
 
         if ($request->boolean('publish_now') && empty($data['published_at'])) {
@@ -93,11 +110,15 @@ class BeritaController extends Controller
         $this->authorizeEdit($request, $berita);
 
         $berita->load('tags');
+        $user = $request->user();
 
         return Inertia::render('Admin/Berita/Form', [
             'berita'    => $berita,
             'kategoris' => Kategori::orderBy('nama')->get(['id', 'nama', 'warna']),
             'tags'      => Tag::orderBy('nama')->get(['id', 'nama']),
+            'authors'   => $user->isAdmin()
+                ? \App\Models\User::orderBy('name')->get(['id', 'name', 'role', 'jabatan'])
+                : null,
         ]);
     }
 
@@ -110,6 +131,11 @@ class BeritaController extends Controller
 
         if ($data['judul'] !== $berita->judul) {
             $data['slug'] = $this->uniqueSlug($data['judul'], $berita->id);
+        }
+
+        // Admin boleh mengubah author
+        if ($request->user()->isAdmin() && $request->filled('author_id')) {
+            $data['author_id'] = (int) $request->input('author_id');
         }
 
         if ($request->boolean('publish_now') && empty($data['published_at'])) {
@@ -157,6 +183,7 @@ class BeritaController extends Controller
             'ringkasan'    => ['required', 'string', 'max:500'],
             'konten'       => ['required', 'string'],
             'kategori_id'  => ['required', 'exists:kategoris,id'],
+            'author_id'    => ['nullable', 'exists:users,id'],
             'gambar_file'  => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'gambar_url'   => ['nullable', 'url', 'max:500'],
             'is_headline'  => ['boolean'],
